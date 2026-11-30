@@ -23,6 +23,18 @@ logs:
 	@echo ""
 	@echo "[MARIADB]"
 	docker logs srcs-mariadb-1;
+	@echo ""
+	@echo "[FTP]"
+	docker logs srcs-ftp-1;
+	@echo ""
+	@echo "[REDIS]"
+	docker logs srcs-redis-1;
+	@echo ""
+	@echo "[ADMINER]"
+	docker logs srcs-adminer-1;
+	@echo ""
+	@echo "[KUMA]"
+	docker logs srcs-kuma-1;
 
 clean: down	
 	docker image prune -af
