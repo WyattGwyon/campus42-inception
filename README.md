@@ -79,6 +79,8 @@ The difference between volumes and bind mounts is the location and responsibilit
 
 **Bind Mounts** are created and destroyed by the user outside the `.docker` directory somewhere else on the host machine's file system. Docker cannot create or destroy bind mounts. For example, we have been instructed to store data inside `/home/login/data` .
 
+![docker volumes vs bind mounts](assets/docker_volumes_vs_bind_mounts.png)
+
 ## ◦ Secrets vs Environment Variables
 When storing sensitive information, such as database credentials, API keys and administrator passwords, it is important to keep these separate from application source code and Docker image metadata.
 
@@ -102,8 +104,34 @@ The ports are identified with their service name defined in the docker-compose.y
 - nginx:443
 - php-fpm:9000
 - mariadb:3306
+- adminer:9000
+- redis:6379
+- ftp:21
+- kuma:3001
 
 ![Inception Project](assets/Inception.png)
+
+## Information Flow for Dynamic Web Sites
+--------------
+1. Browser sends HTTP request
+2. NGINX recieves request.
+    - Checks if request file is `.php` or not
+3. NGINX forwards `.php` to php-fpm through FastCGI protocol
+    - for example `index.php`
+4. php-fpm executes `.php`
+    - php-fpm access the `.php` file from `/data/webdata`
+    - executes code and possible queries to database
+5. php-fpm returns results to NGINX
+6. NGINX sends HTTP respoinse to browser
+7. Browser renders page by executing HTML/CSS/Javascript
+
+## Static Sites vs Dynamic Sites
+------------------
+Dynamic sites require dynamic execution for example `.php` files that do not have fixed outputs.
+They often need queries to the database and are rendered based on the results which differ between requests.
+Static sites are *hard-coded* and their output never varies from the source code.
+So the static site is accessed directly by the webserver and returned to the browser.
+That is why NGINX needs access to the `data/webdata` file and not every request needs the php-fpm container service.
 
 All of this is kept separate from the host network and ports, so used ports on the host do not interfere with the Docker network ports
 # Instructions
@@ -136,6 +164,6 @@ https://docs.nginx.com/nginx/admin-guide/web-server/serving-static-content/
 **FastCGI Params**
 https://nginx.org/en/docs/http/ngx_http_fastcgi_module.html#fastcgi_param
 
-AI was used to quickly reference the wide number of configurations and commands necessary to debug a variety of setup files. The number of required services increased the knowledge base and made failures very difficult to resolve. AI helped diagnose problems and careful notes were taken in order to get a foot hold on how to explore confirm the container system set up.
+AI was used as quick reference to the wide range and variety of configurations and commands necessary to debug setup files. The number of required services increases the overhead and makes failures very difficult to resolve. AI helped diagnose these problems and provided good notes to understand how to explore and confirm the container system set up.
 
-Also AI was very helpful in providing  answers to questions that help me deepen my grasp of the concept underlying the project.
+Also, AI was very helpful in providing answers to questions that help me deepen my grasp of the concept underlying the project.
